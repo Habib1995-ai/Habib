@@ -1,12 +1,8 @@
 package com.example.ui.screens
 
 import android.Manifest
-import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Build
-import android.provider.MediaStore
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -33,17 +29,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.HelpOutline
+import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Functions
-import androidx.compose.material.icons.filled.HelpOutline
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Speed
@@ -55,6 +52,8 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -69,6 +68,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -93,6 +93,10 @@ import com.example.ui.theme.SecondaryCyan
 import com.example.ui.viewmodel.AppScreen
 import com.example.ui.viewmodel.SolverUiState
 import com.example.ui.viewmodel.SolverViewModel
+import com.example.util.ImagePreprocessor
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -113,6 +117,9 @@ fun HomeScreen(
     val showGuide by viewModel.showGuideDialog.collectAsState()
 
     val isLoading = uiState is SolverUiState.Loading
+    val coroutineScope = rememberCoroutineScope()
+    var rawGalleryBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var isClarityBoostApplied by remember { mutableStateOf(false) }
 
     // Camera permission request
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
@@ -123,14 +130,23 @@ fun HomeScreen(
         }
     }
 
-    // Photo picker contract (zero-permission)
+    // Photo picker contract (zero-permission) with EXIF orientation & clarity boost
     val photoPickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         if (uri != null) {
-            val bitmap = uriToBitmap(context, uri)
-            if (bitmap != null) {
-                viewModel.onImageSelected(bitmap)
+            coroutineScope.launch {
+                val decoded = withContext(Dispatchers.IO) {
+                    ImagePreprocessor.decodeUriWithOrientation(context, uri)
+                }
+                if (decoded != null) {
+                    rawGalleryBitmap = decoded
+                    val enhanced = withContext(Dispatchers.Default) {
+                        ImagePreprocessor.enhanceForOcr(decoded)
+                    }
+                    isClarityBoostApplied = true
+                    viewModel.onImageSelected(enhanced)
+                }
             }
         }
     }
@@ -189,7 +205,7 @@ fun HomeScreen(
                         modifier = Modifier.testTag("camera_guide_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Default.HelpOutline,
+                            imageVector = Icons.AutoMirrored.Filled.HelpOutline,
                             contentDescription = "راهنمای عکاسی",
                             tint = MaterialTheme.colorScheme.primary
                         )
@@ -344,7 +360,7 @@ fun HomeScreen(
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Icon(
-                                    imageVector = Icons.Default.MenuBook,
+                                    imageVector = Icons.AutoMirrored.Filled.MenuBook,
                                     contentDescription = null,
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
@@ -540,7 +556,7 @@ fun HomeScreen(
                             .testTag("captured_image_preview_card"),
                         shape = RoundedCornerShape(16.dp),
                         colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceVariant
+                            containerColor = Color(0xFF0F172A)
                         )
                     ) {
                         Box(modifier = Modifier.fillMaxWidth()) {
@@ -549,17 +565,22 @@ fun HomeScreen(
                                 contentDescription = "تصویر مسئله انتخاب شده",
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(200.dp)
-                                    .clip(RoundedCornerShape(16.dp)),
-                                contentScale = ContentScale.Crop
+                                    .height(220.dp)
+                                    .padding(8.dp)
+                                    .clip(RoundedCornerShape(12.dp)),
+                                contentScale = ContentScale.Fit
                             )
                             IconButton(
-                                onClick = { viewModel.onImageSelected(null) },
+                                onClick = {
+                                    rawGalleryBitmap = null
+                                    isClarityBoostApplied = false
+                                    viewModel.onImageSelected(null)
+                                },
                                 modifier = Modifier
                                     .align(Alignment.TopEnd)
-                                    .padding(8.dp)
-                                    .background(Color.Black.copy(alpha = 0.6f), CircleShape)
-                                    .size(36.dp)
+                                    .padding(6.dp)
+                                    .background(Color.Black.copy(alpha = 0.65f), CircleShape)
+                                    .size(48.dp)
                                     .testTag("remove_image_button")
                             ) {
                                 Icon(
@@ -567,6 +588,52 @@ fun HomeScreen(
                                     contentDescription = "حذف عکس",
                                     tint = Color.White,
                                     modifier = Modifier.size(20.dp)
+                                )
+                            }
+
+                            if (rawGalleryBitmap != null) {
+                                FilterChip(
+                                    selected = isClarityBoostApplied,
+                                    onClick = {
+                                        val raw = rawGalleryBitmap ?: return@FilterChip
+                                        val nextBoost = !isClarityBoostApplied
+                                        isClarityBoostApplied = nextBoost
+                                        if (nextBoost) {
+                                            coroutineScope.launch {
+                                                val enhanced = withContext(Dispatchers.Default) {
+                                                    ImagePreprocessor.enhanceForOcr(raw)
+                                                }
+                                                viewModel.onImageSelected(enhanced)
+                                            }
+                                        } else {
+                                            viewModel.onImageSelected(raw)
+                                        }
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Default.AutoFixHigh,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = if (isClarityBoostApplied) "وضوح متن: روشن" else "بهبود وضوح متن",
+                                            style = MaterialTheme.typography.labelSmall
+                                        )
+                                    },
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = SecondaryCyan,
+                                        selectedLabelColor = Color.Black,
+                                        selectedLeadingIconColor = Color.Black,
+                                        containerColor = Color.Black.copy(alpha = 0.65f),
+                                        labelColor = Color.White,
+                                        iconColor = Color.White
+                                    ),
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .padding(10.dp)
+                                        .testTag("home_clarity_boost_chip")
                                 )
                             }
                         }
@@ -841,18 +908,3 @@ private fun SampleProblemCard(
     }
 }
 
-private fun uriToBitmap(context: Context, uri: Uri): Bitmap? {
-    return try {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            val source = ImageDecoder.createSource(context.contentResolver, uri)
-            ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
-                decoder.isMutableRequired = true
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            MediaStore.Images.Media.getBitmap(context.contentResolver, uri)
-        }
-    } catch (e: Exception) {
-        null
-    }
-}

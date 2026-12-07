@@ -26,6 +26,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.MenuBook
+import androidx.compose.material.icons.automirrored.filled.NoteAdd
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
@@ -35,12 +39,9 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.EditNote
 import androidx.compose.material.icons.filled.Functions
 import androidx.compose.material.icons.filled.Lightbulb
-import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.NoteAdd
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PictureAsPdf
 import androidx.compose.material.icons.filled.PlayArrow
@@ -51,7 +52,6 @@ import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.ViewInAr
-import androidx.compose.material.icons.filled.VolumeUp
 import com.example.data.model.ConceptCheckQuestion
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -270,7 +270,7 @@ fun SolutionScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = PrimaryBlue)
                 ) {
-                    Icon(imageVector = Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Icon(imageVector = Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
                     Text("مشاهده فایل PDF")
                 }
@@ -326,7 +326,7 @@ fun SolutionScreen(
                         modifier = Modifier.testTag("solution_audio_header_button")
                     ) {
                         Icon(
-                            imageVector = if (speechState.isSpeaking) Icons.Default.Pause else Icons.Default.VolumeUp,
+                            imageVector = if (speechState.isSpeaking) Icons.Default.Pause else Icons.AutoMirrored.Filled.VolumeUp,
                             contentDescription = "روایت صوتی راه حل",
                             tint = if (speechState.isSpeaking) AnswerEmerald else MaterialTheme.colorScheme.primary
                         )
@@ -714,7 +714,7 @@ fun SolutionScreen(
                             modifier = Modifier.testTag("add_note_to_problem_button")
                         ) {
                             Icon(
-                                imageVector = Icons.Default.NoteAdd,
+                                imageVector = Icons.AutoMirrored.Filled.NoteAdd,
                                 contentDescription = "افزودن یادداشت",
                                 tint = PrimaryBlue
                             )
@@ -847,7 +847,7 @@ private fun FinalAnswerHeroCard(
                     modifier = Modifier.testTag("final_answer_audio_button")
                 ) {
                     Icon(
-                        imageVector = if (isSpeaking) Icons.Default.Stop else Icons.Default.VolumeUp,
+                        imageVector = if (isSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
                         contentDescription = if (isSpeaking) "توقف خواندن پاسخ" else "شنیدن صوتی پاسخ نهایی",
                         tint = AnswerEmerald
                     )
@@ -904,7 +904,7 @@ private fun IdentifiedProblemCard(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = Icons.Default.MenuBook,
+                        imageVector = Icons.AutoMirrored.Filled.MenuBook,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(20.dp)
@@ -1122,7 +1122,7 @@ private fun StepCard(
                         modifier = Modifier.testTag("step_${step.stepNumber}_audio_button")
                     ) {
                         Icon(
-                            imageVector = if (isSpeaking) Icons.Default.Stop else Icons.Default.VolumeUp,
+                            imageVector = if (isSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
                             contentDescription = if (isSpeaking) "توقف خواندن این مرحله" else "شنیدن صوتی این مرحله",
                             tint = if (isSpeaking) PrimaryBlue else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -1246,7 +1246,7 @@ private fun StudentTipCard(
                     modifier = Modifier.testTag("tip_audio_button")
                 ) {
                     Icon(
-                        imageVector = if (isSpeaking) Icons.Default.Stop else Icons.Default.VolumeUp,
+                        imageVector = if (isSpeaking) Icons.Default.Stop else Icons.AutoMirrored.Filled.VolumeUp,
                         contentDescription = if (isSpeaking) "توقف خواندن نکته" else "شنیدن صوتی نکته طلایی",
                         tint = SecondaryCyan
                     )

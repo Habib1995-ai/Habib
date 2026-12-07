@@ -697,5 +697,5 @@ private fun QuizResultView(
 private fun formatSeconds(seconds: Long): String {
     val mins = seconds / 60
     val secs = seconds % 60
-    return String.format("%02d:%02d", mins, secs)
+    return String.format(java.util.Locale.US, "%02d:%02d", mins, secs)
 }

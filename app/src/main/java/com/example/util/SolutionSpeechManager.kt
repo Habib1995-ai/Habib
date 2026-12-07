@@ -76,7 +76,7 @@ class SolutionSpeechManager(private val context: Context) : TextToSpeech.OnInitL
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
             val engine = tts?.defaultEngine
-            val persianLocale = Locale("fa", "IR")
+            val persianLocale = Locale.forLanguageTag("fa-IR")
             val langResult = tts?.isLanguageAvailable(persianLocale)
 
             val isAvailable = langResult != TextToSpeech.LANG_MISSING_DATA &&
@@ -86,7 +86,7 @@ class SolutionSpeechManager(private val context: Context) : TextToSpeech.OnInitL
                 tts?.language = persianLocale
             } else {
                 // Try fallback to fa or default
-                val faOnly = Locale("fa")
+                val faOnly = Locale.forLanguageTag("fa")
                 val faResult = tts?.isLanguageAvailable(faOnly)
                 if (faResult != TextToSpeech.LANG_MISSING_DATA && faResult != TextToSpeech.LANG_NOT_SUPPORTED) {
                     tts?.language = faOnly

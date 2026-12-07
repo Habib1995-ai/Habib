@@ -138,7 +138,7 @@ class MathPhysicsAiService {
         bitmap: Bitmap?,
         userNotesOrText: String?
     ): Result<ProblemSolution> = withContext(Dispatchers.IO) {
-        val scaledBitmap = bitmap?.let { scaleBitmapIfNeeded(it, 1024) }
+        val scaledBitmap = bitmap?.let { scaleBitmapIfNeeded(it, 1280) }
         val primaryPrompt = buildPrompt(userNotesOrText, bitmap == null, include3dInstructions = true)
 
         try {
@@ -220,9 +220,9 @@ class MathPhysicsAiService {
             """
             شما آلبرت انیشتین و استاد مسلط ریاضی، فیزیک، فیزیک نجوم، هندسه فضایی و شیمی حرفه‌ای هستید.
             وظیفه شما:
-            ۱- اگر تصویر ارسال شده، صورت مسئله یا شکل/ساختار شیمیایی را با دقت استخراج کن.
-            ۲- پاسخ نهایی (finalAnswer) را کاملاً دقیق و همراه با یکا بنویس.
-            ۳- حل را در ۳ تا ۵ گام روشن، روان و خلاصه (steps) همراه با محاسبات و یک visual3DNote کوتاه برای هر گام ارائه بده.
+            ۱- اگر تصویر ارسال شده، صورت مسئله، اعداد فارسی و لاتین، توان‌ها، زیرنویس‌ها (مثل v₀ یا CH₄)، کسرها، علامت‌های منفی، بردارها و واکنش‌ها یا ساختارهای شیمیایی را با نهایت دقت استخراج کن و در identifiedProblem بنویس.
+            ۲- پاسخ نهایی (finalAnswer) را پس از بازبینی محاسبات، کاملاً دقیق و همراه با یکا به فارسی بنویس.
+            ۳- حل را در ۳ تا ۵ گام روشن، روان و خلاصه (steps) همراه با جایگذاری عددی و یک visual3DNote کوتاه برای هر گام ارائه بده.
             ۴- فرمول‌ها (formulasUsed)، داده‌ها (givenData)، یک نکته طلایی (studentTip) و یک سوال مفهومی (conceptQuestion) بنویس.
             """.trimIndent()
         )
